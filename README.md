@@ -14,6 +14,32 @@ The repository provides a lightweight architecture covering agent execution, env
 | `config/mini_textbased.yaml` | Defines system prompts, task prompts, observation templates, and formatting instructions. |
 | `src/minisweagent/exceptions.py` | Defines exceptions for agent control flow, execution limits, interruptions, and submission handling. |
 
+## Agent Control Flow
+
+The following flowchart illustrates the execution lifecycle, including model interaction, action execution, error handling, exception handling, and termination.
+
+```mermaid
+flowchart TD
+    A["run: add system + task messages"] --> B["step"]
+    B --> C["query: check limits, call model, append reply"]
+
+    C --> D["execute_actions: run each command in an environment"]
+    C --> E["Submitted / LimitsExceeded / TimeExceeded"]
+
+    D --> F["append observation output to transcript"]
+    D --> G["FormatError"]
+
+    G --> H["append error feedback, continue"]
+    E --> I["exception carries exit message"]
+
+    F --> J{"last message role == exit?"}
+    H --> J
+    I --> J
+
+    J -->|No| B
+    J -->|Yes| K["return result"]
+```
+
 ## Supporting Components
 
 | File | Description |
